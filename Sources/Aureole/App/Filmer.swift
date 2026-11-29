@@ -92,10 +92,15 @@ enum Filmer {
     static func run(to dir: URL, scene: String, language: Language) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let seconds = scene == "compare" ? 6.0 : scene == "readme" ? readmeSeconds : 24.0
-        let rate = scene == "readme" ? readmeFps : fps
+        // For a video instead of a GIF: `AUREOLE_FILM_FPS=30` draws the README scene at a video's rate, and
+        // `AUREOLE_FILM_BREATH=1` lets the slow breathing run, which a video stores at no great cost.
+        let env = ProcessInfo.processInfo.environment
+        let rate = Double(env["AUREOLE_FILM_FPS"] ?? "") ?? (scene == "readme" ? readmeFps : fps)
         let frames = (0..<Int(seconds * rate)).map { i -> Frame in
             let t = Double(i) / rate
-            return scene == "compare" ? compare(t) : scene == "readme" ? readme(t) : journey(t)
+            var f = scene == "compare" ? compare(t) : scene == "readme" ? readme(t) : journey(t)
+            if env["AUREOLE_FILM_BREATH"] == "1" { f.film.breath = 1 }
+            return f
         }
 
         let settings = SettingsStore(defaults: LaunchMode.demoDefaults())
