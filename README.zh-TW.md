@@ -2,7 +2,7 @@
 
 **把 AI 寫程式的額度和 Agent 會話，放進 MacBook 的瀏海裡。**
 
-[English](README.md)
+[English](README.md) · [简体中文](README.zh-CN.md)
 
 Aureole 是一個原生 macOS 小工具：Claude 和 Codex 訂閱還剩多少額度、每個 Claude Code 會話正在做什麼，
 都顯示在你本來就會看的地方。收合時，瀏海下緣是兩道光弧，一家一道，額度用掉多少就縮短多少；

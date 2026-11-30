@@ -2,7 +2,7 @@
 
 **Your AI coding quotas and agent sessions, in the MacBook notch.**
 
-[繁體中文](README.zh-TW.md)
+[繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
 Aureole is a small native macOS app that shows how much of your Claude and Codex subscription
 you have left, and what each of your Claude Code sessions is doing, right where your eyes already
