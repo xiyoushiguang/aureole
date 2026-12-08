@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 — 2026-12-08
 
 - **Antigravity's quota.** Aureole now shows how much of Antigravity's model quota is left (Google's agent
   IDE), with its reset time, as a line under Codex in the top-right corner, in the classic layout's rows,
