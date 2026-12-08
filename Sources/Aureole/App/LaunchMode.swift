@@ -40,6 +40,9 @@ enum LaunchMode {
     static func demoDefaults() -> UserDefaults {
         let name = "app.aureole.demo"
         UserDefaults.standard.removePersistentDomain(forName: name)
-        return UserDefaults(suiteName: name) ?? .standard
+        let d = UserDefaults(suiteName: name) ?? .standard
+        // The sample has Antigravity numbers whether or not this Mac has Antigravity.
+        d.set(true, forKey: "antigravityEnabled")
+        return d
     }
 }

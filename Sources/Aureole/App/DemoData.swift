@@ -2,7 +2,7 @@ import Foundation
 import AureoleCore
 
 /// Made-up numbers and sessions for `--demo` and `--snapshot`: a Claude window running out before its reset, a
-/// session waiting on a permission, others working or done, a Codex run and a script's lane. Everything is
+/// session waiting on a permission, others working or done, a Codex run, Antigravity's weekly quota and a script's lane. Everything is
 /// relative to `now`, so a snapshot always looks current. No real names, folders or prompts.
 enum DemoData {
     static let billing = "demo-billing-refactor"
@@ -40,6 +40,10 @@ enum DemoData {
                                     fetchedAt: now, planLabel: "Max"))
         out.append(ProviderSnapshot(provider: .codex, windows: [
             UsageWindow(key: "primary", label: "Week", kind: .sevenDay, usedPercent: 34, resetsAt: now.addingTimeInterval(4 * 86400), duration: 7 * 86400),
+        ], fetchedAt: now, planLabel: "Pro"))
+        out.append(ProviderSnapshot(provider: .antigravity, windows: [
+            UsageWindow(key: "gemini-4-hydrogen", label: "Week", kind: .sevenDay, usedPercent: 18,
+                        resetsAt: now.addingTimeInterval(5 * 86400 + 2 * 3600), duration: 7 * 86400),
         ], fetchedAt: now, planLabel: "Pro"))
         return out
     }

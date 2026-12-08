@@ -20,6 +20,8 @@ enum Theme {
         switch p {
         case .claude: return claude
         case .codex: return codex
+        // Google's colour in Aureole, as for Gemini CLI.
+        case .antigravity: return gemini
         case .task: return task
         case .gemini: return gemini
         case .opencode: return opencode

@@ -107,7 +107,9 @@ public struct RoutingHint: Equatable, Sendable {
 
     public static func evaluate(_ snapshots: [ProviderID: ProviderSnapshot],
                                 drainedAt: Double = 80, headroomBelow: Double = 40) -> RoutingHint? {
-        let pairs = ProviderID.allCases.compactMap { id -> (ProviderID, Double)? in
+        // Between the two terminal agents only: an Antigravity quota nobody has touched would otherwise be the
+        // suggestion every time, whether or not Antigravity is where the user works.
+        let pairs = [ProviderID.claude, .codex].compactMap { id -> (ProviderID, Double)? in
             guard let snap = snapshots[id], snap.primary != nil else { return nil }
             // The tighter of the five-hour and the weekly window decides: five hours barely touched is no
             // headroom in a week that is spent. (A single model's own weekly limit is not counted.)

@@ -156,6 +156,10 @@ public enum L10n {
         "Read Keychain via": "钥匙串读取方式", "security CLI (one-time Always Allow)": "security 命令（授权一次永久有效）",
         "Keychain API": "钥匙串 API", "Track Codex (~/.codex/auth.json)": "跟踪 Codex（复用 ~/.codex/auth.json）",
         "Status": "状态", "Connected": "已连接", "Waiting…": "等待中…", "Off": "已关闭",
+        "Track Antigravity (read from the app while it runs)": "跟踪 Antigravity（在它运行时从它本身读取）",
+        "Antigravity is closed. Its numbers update the next time it runs.": "Antigravity 没开。下次打开它时数字会自动更新。",
+        "Antigravity's quota comes from Antigravity itself, through the local address it opens for other apps on this Mac. Your Google sign-in is never read.":
+            "Antigravity 的额度是从 Antigravity 自己读的：走它在本机给其他应用开的本地地址，从不读取你的 Google 登录。",
         "Aureole only reads tokens that Claude Code and Codex CLI already store. It never refreshes or writes them, and it only talks to each vendor's own usage endpoint.":
             "Aureole 只读取 Claude Code 与 Codex CLI 已经保存的登录令牌，绝不刷新或改写，也只访问各家官方的用量接口。",
         "Add channel": "添加渠道", "Test": "测试", "Name": "名称",

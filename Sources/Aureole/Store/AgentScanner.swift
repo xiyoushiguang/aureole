@@ -32,7 +32,7 @@ final class AgentScanner: ObservableObject {
             let home = FileManager.default.homeDirectoryForCurrentUser
             await MainActor.run {
                 var out: [ProviderID: AgentFinding] = [:]
-                for provider in ProviderID.allCases {
+                for provider in [ProviderID.claude, .codex] {
                     var f = AgentFinding(provider: provider)
                     f.cliPath = cli[provider == .claude ? "claude" : "codex"]
                     f.desktopApps = KnownApps.desktops.filter { $0.value.provider == provider }.keys.sorted()

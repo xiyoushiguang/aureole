@@ -3,13 +3,15 @@ import Foundation
 /// A usage provider we know how to read. Add a case here to extend Aureole.
 public enum ProviderID: String, Codable, CaseIterable, Identifiable, Sendable {
     case claude, codex
+    /// Antigravity, Google's agent IDE: a quota per model, read from the app while it runs. No sessions or tokens.
+    case antigravity
     /// Agents with sessions and tokens but no quota Aureole can read.
     case gemini, opencode
     /// A lane a script reports through `aureole-hook --lane` (a nightly job, a long build). Has no quota.
     case task
 
     /// The providers with a quota to read. `.task` is only ever a lane.
-    public static var allCases: [ProviderID] { [.claude, .codex] }
+    public static var allCases: [ProviderID] { [.claude, .codex, .antigravity] }
     /// Every agent that can have sessions and a token ledger, quota or not.
     public static var agents: [ProviderID] { [.claude, .codex, .gemini, .opencode] }
 
@@ -18,6 +20,7 @@ public enum ProviderID: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .claude: return "Claude"
         case .codex: return "Codex"
+        case .antigravity: return "Antigravity"
         case .gemini: return "Gemini"
         case .opencode: return "opencode"
         case .task: return L10n.t("Task")
@@ -147,8 +150,8 @@ public enum ProviderStatus: Equatable, Sendable {
     case error(String)
     /// The vendor's usage endpoint asked us to slow down; last data stays on screen.
     case rateLimited(until: Date)
-    /// The stored token has run out. The agent's own CLI renews it the next time it runs; until then there is
-    /// nothing to ask with. Not a fault, and never announced.
+    /// Nothing to ask with for now: the stored token has run out (the agent's own CLI renews it the next time it
+    /// runs), or the app that answers is closed (Antigravity). Not a fault, and never announced.
     case expired(String)
 
     /// What went wrong, when something did.
@@ -182,7 +185,7 @@ public enum ProviderError: Error, LocalizedError, Equatable {
     /// The network or a proxy failed; the vendor and the sign-in are fine as far as we know.
     case network(String)
     case rateLimited(retryAfter: TimeInterval?)
-    /// The stored token is past its expiry time, so asking would only be refused.
+    /// The stored token is past its expiry time, so asking would only be refused; or the app that answers is closed.
     case expired(String)
 
     public var errorDescription: String? {

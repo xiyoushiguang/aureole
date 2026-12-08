@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Antigravity's quota.** Aureole now shows how much of Antigravity's model quota is left (Google's agent
+  IDE), with its reset time, as a line under Codex in the top-right corner, in the classic layout's rows,
+  in the menu bar number and in the threshold notifications. Models that share a quota (one model's
+  thinking levels) are one window; the model picked by default comes first. It is read from Antigravity
+  itself, through the local address and key it writes to `~/.gemini/antigravity/daemon/` for other apps
+  on this Mac: no Google token is read and nothing leaves the Mac. While Antigravity is closed the last
+  numbers stay on show and are not marked old. On by default where Antigravity is installed; Settings →
+  Providers turns it off.
+
 ## 0.8.0 — 2026-11-27
 
 - **The sky takes the quota's colour.** The panel's background was close to black. It is now a sky over

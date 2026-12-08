@@ -264,10 +264,17 @@ final class UsageStore: ObservableObject {
                 lastChase[id] = now
                 if status[id]?.isFailing != true, (nextDue[id] ?? .distantPast) > now { nextDue[id] = now }
             }
-            if status[id]?.isFailing == true, now.timeIntervalSince(reading.fetchedAt) > Self.staleAfter { old.insert(id) }
+            if status[id]?.isFailing == true, now.timeIntervalSince(reading.fetchedAt) > Self.staleAfter, !closedApp(id) { old.insert(id) }
         }
         if old != stale { stale = old }
         watchCodexSignIn(now)
+    }
+
+    /// Antigravity is closed. Its numbers are not old for that: nothing on this Mac can use the quota while it
+    /// is closed, and resets are applied by the clock.
+    private func closedApp(_ id: ProviderID) -> Bool {
+        guard id == .antigravity, case .expired? = status[id] else { return false }
+        return true
     }
 
     /// While Codex cannot be read for want of a good token, a rewritten sign-in file means there may be one.
@@ -307,6 +314,8 @@ final class UsageStore: ObservableObject {
             var p = ClaudeProvider(credentialSource: settings.claudeCredentialSource)
             p.skipWhenExpired = !asks
             return p
+        case .antigravity:
+            return AntigravityProvider(previous: readings[.antigravity])
         case .codex, .task, .gemini, .opencode:
             var p = CodexProvider()
             p.skipWhenExpired = !asks
@@ -449,13 +458,15 @@ final class UsageStore: ObservableObject {
             if expiredSince[id] == nil {
                 expiredSince[id] = now
                 lastProbe[id] = now
-                AureoleLog.shared.log("\(id.displayName): token expired, waiting for its CLI to renew it")
+                AureoleLog.shared.log(id == .antigravity ? "Antigravity is closed; reading it again once it runs"
+                                                         : "\(id.displayName): token expired, waiting for its CLI to renew it")
             }
             status[id] = .expired(note)
             detector.refusalsEnded(id)
             backoff[id] = nil
             let waited = now.timeIntervalSince(expiredSince[id] ?? now)
-            var delay: TimeInterval = waited < 30 * 60 ? 120 : 600
+            // Looking for a running Antigravity is a directory listing: once a minute is nothing.
+            var delay: TimeInterval = id == .antigravity ? 60 : waited < 30 * 60 ? 120 : 600
             if away, !agentsBusy() { delay = max(delay, Self.awayInterval) }
             nextDue[id] = now.addingTimeInterval(delay)
         case .signedOut?:

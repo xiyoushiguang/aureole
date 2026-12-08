@@ -1,0 +1,28 @@
+{
+  "userStatus": {
+    "name": "Sample User",
+    "email": "sample@example.com",
+    "planStatus": {"planInfo": {"teamsTier": "TEAMS_TIER_PRO", "planName": "Pro"}, "availablePromptCredits": 500},
+    "cascadeModelConfigData": {
+      "clientModelConfigs": [
+        {"label": "Gemini 4 Hydrogen (High)", "modelId": "gemini-4-hydrogen-high", "modelOrAlias": {"model": "MODEL_PLACEHOLDER_M525"},
+         "quotaInfo": {"remainingFraction": 0.6, "resetTime": "2026-12-15T13:02:24Z"}},
+        {"label": "Gemini 4 Hydrogen (Low)", "modelId": "gemini-4-hydrogen-low", "modelOrAlias": {"model": "MODEL_PLACEHOLDER_M527"},
+         "quotaInfo": {"remainingFraction": 0.6, "resetTime": "2026-12-15T13:02:24Z"}},
+        {"label": "Gemini 4 Carbon", "modelId": "gemini-4-carbon", "modelOrAlias": {"model": "MODEL_PLACEHOLDER_M670"},
+         "quotaInfo": {"resetTime": "2026-12-08T16:00:00Z"}},
+        {"label": "Claude Opus 5.5 (Thinking)", "modelId": "claude-opus-5-5-thinking", "modelOrAlias": {"model": "MODEL_PLACEHOLDER_M540"},
+         "quotaInfo": {"remainingFraction": 0.25, "resetTime": "2026-12-08T17:30:00Z"}},
+        {"label": "Gemini 4 Neon", "modelId": "gemini-4-neon-disabled", "modelOrAlias": {"model": "MODEL_PLACEHOLDER_M536"},
+         "quotaInfo": {}},
+        {"label": "Claude Sonnet 5.5", "modelId": "claude-sonnet-5-5-disabled", "modelOrAlias": {"model": "MODEL_PLACEHOLDER_M539"}}
+      ],
+      "groupedModels": {
+        "gemini-4-hydrogen": {"displayName": "Gemini 4 Hydrogen",
+          "supportedThinkingLevels": [{"thinkingSuffix": "low", "thinkingDisplayName": "Low"}, {"thinkingSuffix": "high", "thinkingDisplayName": "High"}]}
+      },
+      "defaultOverrideModelConfig": {"modelOrAlias": {"model": "MODEL_PLACEHOLDER_M525"}}
+    },
+    "userTier": {"id": "sample-tier", "name": "Antigravity Starter Quota", "description": "Antigravity Starter Quota"}
+  }
+}

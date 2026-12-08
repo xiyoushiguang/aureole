@@ -35,6 +35,8 @@ sun.
 
 - **5-hour session and weekly windows** for Claude (Claude Code sign-in) and Codex (Codex CLI sign-in),
   including per-model weekly limits when your plan has them.
+- **Antigravity's quota** (Google's agent IDE): how much of each model's quota is left and when it resets,
+  read from Antigravity itself while it runs. It sits under Codex in the top-right corner.
 - **Sessions.** Every Claude Code session, waiting / done / working / idle, on one screen (see below).
 - **It calls you.** The closed notch shows "● Waiting 2 · ✓ Done 1" when a session needs you, and a
   session waiting for minutes or a finished task is announced through your notification channels.
@@ -129,6 +131,10 @@ log in again.
 |---|---|---|
 | Claude | The `Claude Code-credentials` Keychain item written by `claude login` | `api.anthropic.com/api/oauth/usage` |
 | Codex | `~/.codex/auth.json` written by `codex login` | `chatgpt.com/backend-api/wham/usage` |
+| Antigravity | No token: the address and local key Antigravity writes to `~/.gemini/antigravity/daemon/` for other apps on this Mac | Antigravity's own server on `127.0.0.1` (nothing leaves the Mac) |
+
+Antigravity is read only while it runs; closed, its last numbers stay on show and its windows still empty
+at their reset time. Your Google sign-in is never read.
 
 **Optional, and lighter:** Settings → Sessions → *Usage from the status line*. Claude Code hands its
 status line command the 5-hour and weekly numbers (Pro and Max plans) and each session's exact context

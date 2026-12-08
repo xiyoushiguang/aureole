@@ -9,6 +9,8 @@ struct HorizonInputs {
     let samples: [Sample]
     /// The other provider, shown as a number in the top-right corner.
     let side: ProviderID?
+    /// Any further providers (Antigravity, beside Claude and Codex), one line each under it.
+    let others: [ProviderID]
 
     @MainActor
     init(store: UsageStore, settings: SettingsStore) {
@@ -20,7 +22,9 @@ struct HorizonInputs {
         // A forecast drawn from a number that could not be refreshed would still look like a promise: none is made.
         prediction = store.stale.contains(main) ? nil : store.predictions[main]
         samples = window.map { store.history.samples(provider: main, key: $0.key) } ?? []
-        side = enabled.first { $0 != main }
+        let side = enabled.first { $0 != main }
+        self.side = side
+        others = enabled.filter { $0 != main && $0 != side }
     }
 }
 
@@ -53,7 +57,7 @@ enum HorizonColor {
             case .claude: return claudeBright
             case .codex: return codexBright
             case .task: return Theme.task
-            case .gemini: return Theme.gemini
+            case .gemini, .antigravity: return Theme.gemini
             case .opencode: return Theme.opencode
             }
         case .idle: return .white.opacity(0.45)
@@ -1544,8 +1548,31 @@ struct SideNumber: View {
                 Text(line.text).font(.system(size: 11.5).monospacedDigit())
                     .foregroundStyle(line.warning ? Theme.amber : HorizonColor.label)
             }
+            ForEach(inputs.others, id: \.self) { id in otherLine(id) }
         }
         .lineLimit(1)
+    }
+
+    /// A provider beyond the two: its main window in one line, the way the main provider's weekly is shown.
+    /// Its colour is a dot in front, so the line reads as another provider and not another Claude window.
+    @ViewBuilder
+    private func otherLine(_ id: ProviderID) -> some View {
+        let status = store.status[id]
+        let why = status?.message ?? status?.note
+        HStack(spacing: 5) {
+            Circle().fill(Theme.accent(id)).frame(width: 5, height: 5)
+            if let w = store.snapshots[id]?.primary {
+                let line = HorizonHeadline.weeklyLine(provider: id, window: w,
+                                                      prediction: store.weeklyForecasts[id]?[w.key] ?? store.predictions[id])
+                let stale = store.stale.contains(id)
+                Text(line.text + (stale ? "?" : ""))
+                    .foregroundStyle(stale ? Color.white.opacity(0.45) : line.warning ? Theme.amber : HorizonColor.label)
+            } else {
+                Text(id.displayName + " —").foregroundStyle(status?.message == nil ? HorizonColor.label : Theme.amber)
+            }
+        }
+        .font(.system(size: 11.5).monospacedDigit())
+        .help(why ?? "")
     }
 
     /// The main provider's weekly windows other than the one on the horizon: the general weekly always,

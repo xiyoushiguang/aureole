@@ -44,6 +44,17 @@ enum HTTPClient {
         }
     }
 
+    /// For a server on this Mac (Antigravity's): never through a proxy, whatever the system's settings say.
+    static func local(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        try await send(request, on: localSession)
+    }
+
+    private static let localSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.connectionProxyDictionary = [:]
+        return URLSession(configuration: config)
+    }()
+
     private static func send(_ request: URLRequest, on session: URLSession) async throws -> (Data, HTTPURLResponse) {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {

@@ -53,6 +53,8 @@ final class SettingsStore: ObservableObject {
     @Published var thresholdCritical: Int { didSet { defaults.set(thresholdCritical, forKey: "thresholdCritical") } }
     @Published var claudeEnabled: Bool { didSet { defaults.set(claudeEnabled, forKey: "claudeEnabled") } }
     @Published var codexEnabled: Bool { didSet { defaults.set(codexEnabled, forKey: "codexEnabled") } }
+    /// On by default wherever Antigravity has been installed.
+    @Published var antigravityEnabled: Bool { didSet { defaults.set(antigravityEnabled, forKey: "antigravityEnabled") } }
     @Published var routingHints: Bool { didSet { defaults.set(routingHints, forKey: "routingHints") } }
     @Published var nativeNotifications: Bool { didSet { defaults.set(nativeNotifications, forKey: "nativeNotifications") } }
     @Published var panelStyle: PanelStyle { didSet { defaults.set(panelStyle.rawValue, forKey: "panelStyle") } }
@@ -97,6 +99,7 @@ final class SettingsStore: ObservableObject {
         thresholdCritical = d.object(forKey: "thresholdCritical") as? Int ?? 95
         claudeEnabled = d.object(forKey: "claudeEnabled") as? Bool ?? true
         codexEnabled = d.object(forKey: "codexEnabled") as? Bool ?? true
+        antigravityEnabled = d.object(forKey: "antigravityEnabled") as? Bool ?? AntigravityHub.isInstalled
         routingHints = d.object(forKey: "routingHints") as? Bool ?? true
         nativeNotifications = d.object(forKey: "nativeNotifications") as? Bool ?? true
         claudeCredentialSource = ClaudeCredentialSource(rawValue: d.string(forKey: "claudeCredentialSource") ?? "") ?? .securityCLI
@@ -129,6 +132,7 @@ final class SettingsStore: ObservableObject {
         switch id {
         case .claude: return claudeEnabled
         case .codex: return codexEnabled
+        case .antigravity: return antigravityEnabled
         case .task, .gemini, .opencode: return sessionsEnabled
         }
     }

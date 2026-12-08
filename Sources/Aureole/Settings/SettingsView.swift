@@ -123,8 +123,14 @@ struct ProvidersTab: View {
                 Toggle(L10n.t("Track Codex (~/.codex/auth.json)"), isOn: $settings.codexEnabled)
                 statusLine(.codex)
             }
+            Section("Antigravity") {
+                Toggle(L10n.t("Track Antigravity (read from the app while it runs)"), isOn: $settings.antigravityEnabled)
+                statusLine(.antigravity)
+            }
             Section {
                 Text(L10n.t("Aureole only reads tokens that Claude Code and Codex CLI already store. It never refreshes or writes them, and it only talks to each vendor's own usage endpoint."))
+                    .font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("Antigravity's quota comes from Antigravity itself, through the local address it opens for other apps on this Mac. Your Google sign-in is never read."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

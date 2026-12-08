@@ -28,6 +28,7 @@ Aureole 是一个原生 macOS 小工具：Claude 和 Codex 订阅还剩多少额
 ## 能看到什么
 
 - Claude（Claude Code 登录）和 Codex（Codex CLI 登录）的 **5 小时窗口和每周窗口**，套餐有分模型周额度时也会显示。
+- **Antigravity 的额度**（谷歌的 AI 编程工具）：每个模型还剩多少、什么时候重置，在 Antigravity 运行时从它本身读取，显示在右上角 Codex 下面。
 - **会话。** 所有 Claude Code 会话——等你处理 / 完成·未查看 / 干活中 / 空闲——一屏看完（见下文）。
 - **会主动叫你。** 有会话等你或干完活时，收起的刘海下沿会显示「● 等你 2 · ✓ 完成 1」；等你超过几分钟、任务干完，都会通过你配置的渠道推送。
 - **周额度预测**，按本周平均速度：「Claude 本周 40% · 周四 15:00 用完」。
@@ -104,6 +105,9 @@ Aureole 复用你已经有的登录状态。它从不索要密码，也从不刷
 |---|---|---|
 | Claude | `claude login` 写入钥匙串的 `Claude Code-credentials` | `api.anthropic.com/api/oauth/usage` |
 | Codex | `codex login` 写入的 `~/.codex/auth.json` | `chatgpt.com/backend-api/wham/usage` |
+| Antigravity | 不用 token：Antigravity 写在 `~/.gemini/antigravity/daemon/` 里给本机其他应用用的地址和本地密钥 | Antigravity 自己在 `127.0.0.1` 上开的服务（数据不出本机） |
+
+Antigravity 只在它运行时读取；关着的时候保留最后一次的数字，到了重置时间照样清空。从不读取你的 Google 登录。
 
 **可选、更轻的方式：** 设置 → 会话 → *从状态栏读取额度*。Claude Code 会把 5 小时、本周额度（Pro、Max 套餐）
 和每个会话的准确上下文占用交给状态栏命令。开启后 Aureole 直接从那里取数，额度接口只每十分钟查一次，用来补状态栏不提供的分模型额度。

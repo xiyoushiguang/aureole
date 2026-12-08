@@ -441,7 +441,7 @@ public enum LedgerScanner {
             if let id { if !remember(id, in: &cursor) { return false } }
             count(call, .opencode, src, &cursor, &ledger)
             return true
-        case .task:
+        case .task, .antigravity:
             return false
         }
     }
