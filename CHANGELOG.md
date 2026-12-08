@@ -10,6 +10,11 @@
   on this Mac: no Google token is read and nothing leaves the Mac. While Antigravity is closed the last
   numbers stay on show and are not marked old. On by default where Antigravity is installed; Settings →
   Providers turns it off.
+- **Each provider in its own colours**, taken from its app's icon so it is known at a glance: Claude
+  orange as before, Codex the blue of its cloud (it was ChatGPT's old teal), Google's four colours for
+  Antigravity and Gemini CLI (dots, keys and lanes; green where one colour has to do). Every line in the
+  top-right corner now starts with its provider's dot. "Done" is white instead of blue, and the first
+  session colour in "who used it" is cyan instead of blue, so neither reads as Codex.
 
 ## 0.8.0 — 2026-11-27
 

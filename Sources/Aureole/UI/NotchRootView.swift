@@ -261,7 +261,7 @@ struct ProviderRow: View {
         HStack(alignment: .top, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Circle().fill(accent).frame(width: 7, height: 7).shadow(color: accent.opacity(0.9), radius: 3)
+                    ProviderMark(provider: provider, size: 7).shadow(color: accent.opacity(0.9), radius: 3)
                     Text(provider.displayName).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.white.opacity(0.92))
                 }
                 Text(snap?.planLabel ?? " ")

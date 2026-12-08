@@ -30,15 +30,24 @@ struct HorizonInputs {
 
 enum HorizonColor {
     static let claudeBright = Color(hex: 0xEE8E6C)
-    static let codexBright = Color(hex: 0x7FDCC9)
+    static let codexBright = Color(hex: 0x93ACFF)
     static let label = Color.white.opacity(0.62)
+
+    /// A provider's colour for a large number on the dark panel.
+    static func bright(_ p: ProviderID) -> Color {
+        switch p {
+        case .claude: return claudeBright
+        case .codex: return codexBright
+        default: return Theme.accent(p)
+        }
+    }
     /// The planet's night side, which the task lanes sit on.
     static let ground = Color(hex: 0x03040A)
     static let nowLine = Color.white.opacity(0.55)
 
     /// One colour per session in the "who used it" bands, largest share first; kept clear of Claude's orange,
-    /// Codex's teal and the amber that means "waiting".
-    static let bandPalette: [Color] = [Color(hex: 0x6FA0FF), Color(hex: 0xB98AFF), Color(hex: 0xFF7FB0), Color(hex: 0xB5E86A)]
+    /// Codex's blue, the white of "done" and the amber that means "waiting".
+    static let bandPalette: [Color] = [Color(hex: 0x5CD6E0), Color(hex: 0xB98AFF), Color(hex: 0xFF7FB0), Color(hex: 0xB5E86A)]
 
     /// The colour of a session's band, or nil when it has none of its own (not among the largest few).
     static func band(_ key: String, in attribution: QuotaAttribution?) -> Color? {
@@ -412,11 +421,11 @@ struct HorizonPanel: View {
             Button(L10n.t("Quit")) { actions?.quit() }
             UpdateLink()
             Spacer()
-            key(Theme.claude, L10n.t("Claude working"))
-            key(Theme.codex, L10n.t("Codex working"))
+            key(.claude, L10n.t("Claude working"))
+            key(.codex, L10n.t("Codex working"))
             // Other agents get a key only while one of their sessions is on the panel.
             ForEach([ProviderID.gemini, .opencode].filter { p in sessions.board.all.contains { $0.provider == p } }, id: \.self) { p in
-                key(Theme.accent(p), L10n.f("%@ working", p.displayName))
+                key(p, L10n.f("%@ working", p.displayName))
             }
             key(Theme.amber, L10n.t("Waiting on you"))
             key(Theme.done, L10n.t("Done"))
@@ -437,6 +446,17 @@ struct HorizonPanel: View {
     private func key(_ c: Color, _ text: String) -> some View {
         HStack(spacing: 6) {
             Capsule().fill(c).frame(width: 14, height: 6)
+            Text(text)
+        }
+    }
+
+    private func key(_ p: ProviderID, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            if let stops = Theme.stops(p) {
+                Capsule().fill(LinearGradient(colors: stops, startPoint: .leading, endPoint: .trailing)).frame(width: 14, height: 6)
+            } else {
+                Capsule().fill(Theme.accent(p)).frame(width: 14, height: 6)
+            }
             Text(text)
         }
     }
@@ -957,7 +977,13 @@ struct LaneBackdrop: View {
                     let p = bar(x(seg.from), x(seg.to), y: y)
                     let color: Color = lane.role.quiet ? .white.opacity(0.25)
                         : seg.kind == .waiting ? Theme.amber : Theme.accent(lane.session.provider)
-                    ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    if !lane.role.quiet, seg.kind != .waiting, let stops = Theme.stops(lane.session.provider) {
+                        ctx.stroke(p, with: .linearGradient(Gradient(colors: stops), startPoint: CGPoint(x: x(seg.from), y: y),
+                                                            endPoint: CGPoint(x: max(x(seg.to), x(seg.from) + 1), y: y)),
+                                   style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    } else {
+                        ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    }
                     if seg.kind == .waiting, !lane.role.quiet {
                         // A white core tells waiting apart from Claude's similar orange.
                         ctx.stroke(p, with: .color(.white.opacity(0.55)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
@@ -1085,7 +1111,11 @@ struct SessionLight: View {
                 Image(systemName: "checkmark").font(.system(size: 8, weight: .black)).foregroundStyle(HorizonColor.ground)
             } else if lane.session.provider != .claude || context == nil {
                 if !lane.role.quiet { Circle().fill(color.opacity(0.6)).frame(width: 16, height: 16).blur(radius: 4) }
-                Circle().fill(color).frame(width: 11, height: 11)
+                if lane.role == .working, let stops = Theme.stops(lane.session.provider) {
+                    Circle().fill(AngularGradient(colors: stops + [stops[0]], center: .center)).frame(width: 11, height: 11)
+                } else {
+                    Circle().fill(color).frame(width: 11, height: 11)
+                }
             } else {
                 Circle().fill(HorizonColor.ground).frame(width: 22, height: 22)
                 Circle().stroke(Color.white.opacity(0.2), lineWidth: 3).frame(width: 22, height: 22)
@@ -1456,7 +1486,7 @@ struct HorizonHeadlineView: View {
         let status = store.status[inputs.main] ?? .idle
         let color: Color = switch h.tone {
         case .warning: Theme.amber
-        case .fine: inputs.main == .claude ? HorizonColor.claudeBright : HorizonColor.codexBright
+        case .fine: HorizonColor.bright(inputs.main)
         case .unknown: .white.opacity(0.9)
         }
         // A number that could not be refreshed for a while promises nothing: no "lasts until", no "runs out at".
@@ -1527,15 +1557,18 @@ struct SideNumber: View {
                     .animation(.snappy, value: Int(w.usedPercent.rounded()))
                     .font(.system(size: 26, weight: .bold).monospacedDigit())
                     .foregroundStyle(stale ? Color.white.opacity(0.45)
-                                     : h.tone == .warning ? Theme.amber : (side == .codex ? HorizonColor.codexBright : HorizonColor.claudeBright))
+                                     : h.tone == .warning ? Theme.amber : HorizonColor.bright(side))
                 if stale, let why = store.status[side]?.note ?? store.status[side]?.message {
                     // "Lasts until Friday" is not something an old number can promise: say why it is old instead.
                     Text(why).font(.system(size: 11)).multilineTextAlignment(.trailing).lineLimit(2)
                         .foregroundStyle(store.status[side]?.message == nil ? HorizonColor.label : Theme.amber)
                         .frame(maxWidth: 340, alignment: .trailing)
                 } else {
-                    Text(side.displayName + " " + HorizonHeadline.windowName(w) + " · " + h.title)
-                        .font(.system(size: 11.5).monospacedDigit()).foregroundStyle(h.tone == .warning ? Theme.amber : .white.opacity(0.78))
+                    HStack(spacing: 5) {
+                        ProviderMark(provider: side, size: 7)
+                        Text(side.displayName + " " + HorizonHeadline.windowName(w) + " · " + h.title)
+                            .font(.system(size: 11.5).monospacedDigit()).foregroundStyle(h.tone == .warning ? Theme.amber : .white.opacity(0.78))
+                    }
                 }
             } else if let side = inputs.side {
                 Text(side.displayName + " —").font(.system(size: 11.5)).foregroundStyle(HorizonColor.label)
@@ -1545,8 +1578,11 @@ struct SideNumber: View {
                     .help(L10n.t("Paid usage beyond your plan, as Claude reports it."))
             }
             ForEach(weeklyLines, id: \.text) { line in
-                Text(line.text).font(.system(size: 11.5).monospacedDigit())
-                    .foregroundStyle(line.warning ? Theme.amber : HorizonColor.label)
+                HStack(spacing: 5) {
+                    ProviderMark(provider: inputs.main, size: 7)
+                    Text(line.text).font(.system(size: 11.5).monospacedDigit())
+                        .foregroundStyle(line.warning ? Theme.amber : HorizonColor.label)
+                }
             }
             ForEach(inputs.others, id: \.self) { id in otherLine(id) }
         }
@@ -1560,7 +1596,7 @@ struct SideNumber: View {
         let status = store.status[id]
         let why = status?.message ?? status?.note
         HStack(spacing: 5) {
-            Circle().fill(Theme.accent(id)).frame(width: 5, height: 5)
+            ProviderMark(provider: id, size: 7)
             if let w = store.snapshots[id]?.primary {
                 let line = HorizonHeadline.weeklyLine(provider: id, window: w,
                                                       prediction: store.weeklyForecasts[id]?[w.key] ?? store.predictions[id])
